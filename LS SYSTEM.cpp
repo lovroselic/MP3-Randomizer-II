@@ -1,5 +1,6 @@
-/* version 1 */
+/* version 1.1 */
 
+#include "LS SYSTEM.h"
 #include <ShObjIdl.h>
 #include <ShlObj.h>
 #include <string>

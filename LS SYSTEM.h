@@ -1,11 +1,11 @@
 #pragma once
-#ifndef LS_SYSTEM
-#define LS_SYSTEM
+
 #include <Windows.h>
 #include <vector>
 #include <string>
 #include <sstream>
 #include <iomanip>
+#include <concepts>
 
 // forward declarations
 std::wstring ShowFolderBrowserDialog(HWND hWnd);
@@ -14,12 +14,10 @@ std::vector<std::wstring> FindFilesInDirectory(const std::wstring& path, const s
 double getTotalPathSize(const std::vector<std::wstring>& paths);
 
 //templates
-template <typename T>
+template <std::floating_point T>
 std::wstring fpToWstring(T value, int precision) {
-    static_assert(std::is_floating_point<T>::value, "Template argument must be a floating-point type");
-    std::wstringstream wss;
-    wss << std::fixed << std::setprecision(precision) << value;
-    return wss.str();
+    std::wostringstream output;
+    output << std::fixed << std::setprecision(precision) << value;
+    return output.str();
 }
 
-#endif // !LS_SYSTEM

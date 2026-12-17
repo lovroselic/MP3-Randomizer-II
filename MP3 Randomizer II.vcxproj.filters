@@ -49,8 +49,5 @@
     <ClCompile Include="LS PROTOTYPES.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Comparators.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
 </Project>

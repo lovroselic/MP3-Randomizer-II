@@ -3,27 +3,29 @@
 
 */
 
-#include <map>
-#include <windows.h>
-#include <stdlib.h>
-#include <string.h>
-#include <string>
+#include <Windows.h>
+#include <CommCtrl.h>
 #include <tchar.h>
-#include <ShObjIdl.h>
-#include <ShlObj.h>
-#include <vector>
-#include <fstream>
-#include <codecvt>
-#include <locale>
-#include <filesystem>
-#include <Commctrl.h>
-#include "resource.h"
-#include "LS WIN Debug.h"
-#include "LS SYSTEM.h"
-#include "LS PROTOTYPES.h"
-#include "Comparators.h"
 
-#define VERSION _T("v0.6.0")
+#include <cstddef>
+#include <cwchar>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <new>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "resource.h"
+#include "Comparators.h"
+#include "LS PROTOTYPES.h"
+#include "LS SYSTEM.h"
+#include "LS WIN Debug.h"
+
+#define VERSION _T("v0.6.1")
 #define TITLE _T("MP3 Randomizer II")
 #define DEFAULT_N  _T("900")
 #define ZERO _T("0");
@@ -256,15 +258,60 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 		case ID_ACTION_LOADLIST:
 			ActionReadFileList(hWnd, pState, listFile);
 			break;
-		case ID_ACTION_RANDOMIZE:
-			pState->selectedList = SelectRandomElements(pState->fileList, std::stoi(pState->N));
+		//case ID_ACTION_RANDOMIZE:
+			/*pState->selectedList = SelectRandomElements(pState->fileList, std::stoi(pState->N));
 			pState->selected = std::to_wstring(pState->selectedList.size());
 			pState->mArtistCount = AnalyseFileList(pState->selectedList);
 			pState->topSelected = GetTopMArtists(pState->mArtistCount, TOP_M);
 			pState->selectedSize = getTotalPathSize(pState->selectedList);
 			ConsoleLog("Selected size: ", pState->selectedSize);
 			InvalidateRect(hWnd, NULL, TRUE);
+			break;*/
+		case ID_ACTION_RANDOMIZE: {
+			if (pState->fileList.empty()) {
+				MessageBoxW(hWnd, L"Use Find Music or Load List first.",					TITLE, MB_OK | MB_ICONINFORMATION);				break;
+			}
+
+			int requestedCount;
+			try {
+				std::size_t parsedLength = 0;
+				requestedCount = std::stoi(pState->N, &parsedLength);
+				if (parsedLength != pState->N.size() ||
+					requestedCount < 1 || requestedCount > 999) {
+					MessageBoxW(hWnd, L"Set the number of files to a value from 1 to 999.",
+						TITLE, MB_OK | MB_ICONWARNING);
+					break;
+				}
+			}
+			catch (const std::logic_error&) {
+				MessageBoxW(hWnd, L"Set the number of files to a value from 1 to 999.",
+					TITLE, MB_OK | MB_ICONWARNING);
+				break;
+			}
+
+			auto selectedList = SelectRandomElements(pState->fileList, requestedCount);
+
+			double selectedSize;
+			try {
+				selectedSize = getTotalPathSize(selectedList);
+			}
+			catch (const std::runtime_error& error) {
+				ConsoleLog(error.what());
+				MessageBoxW(hWnd, L"Could not read the selected files. Run Find Music to refresh the list.",
+					TITLE, MB_OK | MB_ICONWARNING);
+				break;
+			}
+
+			auto artistCount = AnalyseFileList(selectedList);
+			auto topSelected = GetTopMArtists(artistCount, TOP_M);
+			pState->selected = std::to_wstring(selectedList.size());
+			pState->selectedList = std::move(selectedList);
+			pState->mArtistCount = std::move(artistCount);
+			pState->topSelected = std::move(topSelected);
+			pState->selectedSize = selectedSize;
+			InvalidateRect(hWnd, nullptr, TRUE);
 			break;
+		}
 		case ID_ACTION_COPYTOOUTPUT:
 			if (std::stoi(pState->selected) == 0) {
 				MessageBox(hWnd, L"No selection created yet.", L"Error", MB_ICONERROR);

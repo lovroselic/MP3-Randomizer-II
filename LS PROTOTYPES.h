@@ -1,11 +1,13 @@
+/* version 1.1 */
 #pragma once
-#ifndef LS_PROTOTYPES
-#define LS_PROTOTYPES
 
+#include "Comparators.h"
 #include <algorithm>
 #include <random>
 #include <vector>
-#include "Comparators.h"
+#include <map>
+#include <string>
+
 
 std::multimap<int, std::wstring, ComparatorMapKey> SortMapByValueDescending(const std::map<std::wstring, int>& inputMap);
 
@@ -36,5 +38,3 @@ std::vector<T> RemoveRandomElements(std::vector<T>& input, int N) {
 	input.erase(input.begin(), input.begin() + N);								// Erase the first N elements from the input vector
 	return output;
 }
-
-#endif // !LS_PROTOTYPES

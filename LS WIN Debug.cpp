@@ -1,10 +1,16 @@
-/* version 1.0 */
+/* version 1.1 */
 
+#include "LS WIN Debug.h"
 #include <Windows.h>
-#include <sstream>
+#include <string_view>
 
 void ConsoleLog(const char* message) {
-    std::wstring w_message(message, message + strlen(message));
-    OutputDebugString(w_message.c_str());
-    OutputDebugString(L"\n");
+    const std::string_view text(message);
+    ConsoleLog(std::wstring(text.begin(), text.end()));
+}
+
+void ConsoleLog(const std::wstring& message) {
+    std::wstring line = message;
+    line += L'\n';
+    OutputDebugStringW(line.c_str());
 }
